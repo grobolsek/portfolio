@@ -153,14 +153,16 @@ html[data-buttons] .btn.btn--secondary:hover { border-color: color-mix(in oklab,
 @keyframes reveal-in { from { opacity: 0; translate: 0 56px; } }
 
 /* ---- Hero: a lit panel, the portrait at its right, three cards over its lower edge ---- */
-main > section.hero.hx { height: auto; min-height: 100svh; padding: calc(var(--nav) + 24px) 0 var(--s-8); }
+main > section.hero.hx { height: auto; min-height: 0; padding: calc(var(--nav) + 24px) 0 var(--s-8); }
 main > section.hero.hx > .wrap { display: block; height: auto; }
 /* the panel fills the first screen and the cards straddle its foot, so the fold always cuts through them: the
    page visibly goes on */
 .hx__panel {
   --hx-padb: clamp(120px, 12vw, 150px);
   position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: center;
-  gap: var(--s-7); min-height: max(540px, calc(100svh - var(--nav) - 20px));
+  /* the first screen, but never taller than 3/4 of its width: a narrow, tall window (half a screen) would
+     otherwise get a tall empty panel above the name */
+  gap: var(--s-7); min-height: max(540px, min(calc(100svh - var(--nav) - 20px), 75vw));
   padding: clamp(32px, 6vw, 88px) clamp(28px, 6vw, 88px) var(--hx-padb);
   border-radius: 36px;
 }
@@ -487,9 +489,16 @@ html.vt-skills::view-transition-new(*) {
   padding: clamp(36px, 6vw, 88px); border: 1px solid var(--glass-line); border-radius: 36px;
   background: color-mix(in oklab, var(--ink) 3%, var(--bg));
 }
-.ft__panel .hx__sky .orb--orange { width: 50%; right: -10%; top: -40%; }
+/* the orange sits right behind the heading here, so it is kept faint */
+.ft__panel .hx__sky .orb--orange { width: 50%; right: -10%; top: -40%; opacity: calc(var(--orb-o) * .35); }
 .ft__panel .hx__sky .orb--blue { width: 40%; left: -10%; bottom: -50%; }
 .ft__panel > :not(.hx__sky) { position: relative; z-index: 1; }
+/* Email me (the big gold button, half the panel as before) and the CV beside it at the same height; a phone stacks them */
+.ft__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); justify-self: stretch; }
+.ft__actions > .btn--xl { flex: none; }
+.ft__actions > .ft__cv { width: auto; padding-inline: var(--s-6); }
+@media (min-width: 640px) { .ft__actions > .btn--xl:not(.ft__cv) { width: min(50%, 640px); } }
+@media (max-width: 639px) { .ft__actions > .btn--xl { width: 100%; } }
 
 /* ---- Tool logos in rows ---- */
 .icon-row { display: inline-flex; align-items: center; gap: 6px; }
@@ -599,7 +608,10 @@ html.vt-theme::view-transition-new(root) { animation: none; mix-blend-mode: norm
 
 /* ---- Tablet ---- */
 @media (min-width: 640px) and (max-width: 1023px) {
-  .hx__panel { grid-template-columns: minmax(0, 1fr) minmax(0, 260px); align-items: end; }
+  .hx__panel { grid-template-columns: minmax(0, 1fr) minmax(0, 260px); align-items: center; }
+  /* the name sized to its column, so "Grobolšek" (about 4.9em wide) never breaks: 7.4vw broke it at 760 */
+  .hx__text { container-type: inline-size; }
+  .hx h1 { font-size: clamp(30px, 19cqi, 56px); }
   .hx__cards { grid-template-columns: minmax(0, 1fr); width: min(100% - 32px, 560px); }
   .proj__body { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
   .proj__media { max-width: 520px; }

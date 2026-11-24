@@ -4,6 +4,9 @@ export const person = {
   name: "Matic Grobolšek",
   email: "dev@mail.grobolsek.com",
   github: "https://github.com/grobolsek",
+  // the CV with the phone number masked, straight from the CV repo (its pre-commit hook renders public/),
+  // so the link is always the latest. GitHub shows it in its PDF viewer, with a download button.
+  cv: "https://github.com/grobolsek/CV/blob/main/public/Matic_Grobol%C5%A1ek_CV.pdf",
   born: new Date(2004, 0, 21), // 21 January 2004: only the age is shown
 };
 

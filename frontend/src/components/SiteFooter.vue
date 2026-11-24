@@ -1,4 +1,5 @@
 <script setup>
+import { FileText } from 'lucide-vue-next'
 import { person } from '../content.js'
 
 const year = new Date().getFullYear()
@@ -17,7 +18,10 @@ const year = new Date().getFullYear()
           <h2 id="close-h">Write to me about a job or a project</h2>
           <p>Email reaches me at {{ person.email }}.</p>
         </div>
-        <a class="btn btn--primary btn--xl" :href="`mailto:${person.email}`">Email me<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8" /><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" /></svg></a>
+        <div class="ft__actions">
+          <a class="btn btn--primary btn--xl" :href="`mailto:${person.email}`">Email me<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8" /><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" /></svg></a>
+          <a class="btn btn--secondary btn--xl ft__cv" :href="person.cv" target="_blank" rel="noopener"><FileText :size="20" :stroke-width="1.75" aria-hidden="true" />My CV<span class="tw:sr-only">(PDF, opens in a new tab)</span></a>
+        </div>
       </div>
       <div class="closing__links">
         <div class="grid">
@@ -30,6 +34,7 @@ const year = new Date().getFullYear()
             <ul>
               <li><a :href="`mailto:${person.email}`">Email</a></li>
               <li><a :href="person.github" target="_blank" rel="noopener">GitHub</a></li>
+              <li><a :href="person.cv" target="_blank" rel="noopener">CV (PDF)</a></li>
             </ul>
           </div>
           <div class="span-2 footer__col">

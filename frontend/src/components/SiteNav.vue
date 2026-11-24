@@ -16,6 +16,7 @@ import ThemeToggle from './ThemeToggle.vue'
         <div class="nav__item"><a class="nav__link" href="#about">About</a></div>
       </nav>
       <div class="nav__actions">
+        <a class="nav__link" :href="person.cv" target="_blank" rel="noopener">CV</a>
         <a class="nav__link" :href="person.github" target="_blank" rel="noopener">GitHub</a>
         <ThemeToggle />
         <a class="btn btn--primary" :href="`mailto:${person.email}`">Email me</a>
