@@ -33,7 +33,12 @@ const iconsWidth = `${most * 28 + (most - 1) * 6}px`
           </template>
           <div class="proj__body">
             <div class="proj__text">
-              <p v-for="t in p.text" :key="t">{{ t }}</p>
+              <dl class="proj__parts">
+                <div v-for="part in p.sections" :key="part.title">
+                  <dt>{{ part.title }}</dt>
+                  <dd><p v-for="t in part.text" :key="t">{{ t }}</p></dd>
+                </div>
+              </dl>
               <OutLinks :links="p.links" />
             </div>
             <!-- every project has a picture slot: its screenshot, a grey box until there is one, or the report's page -->

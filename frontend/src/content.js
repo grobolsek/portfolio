@@ -105,14 +105,47 @@ const linksFor = ({ repo, site, report }) =>
     report && { kind: "pdf", label: "Report (PDF)", href: report },
   ].filter(Boolean);
 
+// sections: the opened project's text, in this order: what it is, how it works, what it is built with, and
+// its deployment when it has one.
 export const projects = [
   {
     id: "varsis",
     name: "Varsis",
     line: "Self-hosted server for lossless music",
-    text: [
-      "Upload lossless files, edit their tags, build playlists and stream them from your own server. Each user has a storage quota and signs up by email.",
-      "FastAPI and PostgreSQL behind a Vue app, run with Docker Compose and served over HTTPS by Caddy. A plugin system adds features without touching the core.",
+    sections: [
+      {
+        title: "What it is",
+        text: [
+          "A music server for lossless audio that runs on your own machine. You upload albums as FLAC or WAV, and everyone with an account can browse, play and download the shared library and build playlists.",
+          "New users confirm their email and wait for an admin to approve them. Each one has an upload quota, 10 GB by default.",
+        ],
+      },
+      {
+        title: "How it works",
+        text: [
+          "A Vue app talks to a FastAPI backend, which keeps accounts, tracks and playlists in PostgreSQL and the audio files on disk. Tracks are served with range requests, so you can seek before a file has loaded.",
+          "On upload, Varsis reads the tags and the cover art, fills gaps from metadata files in the folder, and skips any file the library already holds byte for byte. Plugins add routes, tables and pages without changing the core.",
+        ],
+      },
+      {
+        title: "Built with",
+        text: [
+          "Python 3.13, FastAPI, async SQLAlchemy, PostgreSQL, Mutagen for tags, Argon2 for passwords, Vue 3, Pinia, Tailwind CSS, Caddy, Docker.",
+        ],
+      },
+      {
+        title: "Deployment: cloud-init",
+        text: [
+          "One cloud-config file turns an empty Ubuntu 24.04 VM into the running site in under three minutes, with no manual step inside the VM. I made it in a team of two for a university assignment, on an Incus VM; the same file works as user data at a cloud provider.",
+          "It writes the settings, creates the system user and installs the packages. Then it clones the repository and runs one script per step: firewall, secrets generated on the VM, PostgreSQL, the backend as a sandboxed systemd service, the frontend build, and Caddy with a Let’s Encrypt certificate. A health check at the end fails the deployment if the site does not answer.",
+        ],
+      },
+      {
+        title: "Deployment: Docker Compose",
+        text: [
+          "PostgreSQL, the backend and the frontend run as containers. A second compose file puts Caddy in front, with automatic HTTPS and the Coraza web application firewall on the OWASP Core Rule Set.",
+        ],
+      },
     ],
     icons: [L.vue, L.fastapi, L.postgres, L.docker],
     links: linksFor({
@@ -131,9 +164,24 @@ export const projects = [
     id: "tinr",
     name: "TINR",
     line: "My own game engine, with a game on top",
-    text: [
-      "A university project: a Rust workspace of three crates, with the engine, a platform layer and the game itself.",
-      "Game state runs on the ECS from Bevy; Macroquad draws the frames and reads the input.",
+    sections: [
+      {
+        title: "What it is",
+        text: [
+          "A 2D game engine I am writing for a university course, and a pixel-art game on top of it, FRI the ninja. It is in progress: the engine loop, sprites and animation work, and the game is at its first scene.",
+        ],
+      },
+      {
+        title: "How it works",
+        text: [
+          "The code is three crates: the engine, a platform layer and the game. Only the platform layer knows about the window and drawing, so replacing the graphics library touches one crate.",
+          "The simulation runs at a fixed 60 ticks a second, and the renderer draws each sprite between its last two positions. Each frame is split into phases such as Decide, Simulate, Collide and Render. Systems run one after another in a fixed order, which keeps every run identical.",
+        ],
+      },
+      {
+        title: "Built with",
+        text: ["Rust, the ECS from Bevy, Macroquad, glam."],
+      },
     ],
     icons: [L.rust, L.bevy],
     links: linksFor({ repo: "https://github.com/grobolsek/TINR" }),
@@ -148,8 +196,26 @@ export const projects = [
     id: "dungeon",
     name: "Dungeon crawler",
     line: "A 3D dungeon crawler that runs in the browser",
-    text: [
-      "Written in TypeScript and drawn straight with WebGPU, with no game engine underneath.",
+    sections: [
+      {
+        title: "What it is",
+        text: [
+          "A browser game from a group project for the computer graphics course. You play a knight seen from above, move through a dungeon of random rooms and fight skeletons armed with swords.",
+        ],
+      },
+      {
+        title: "How it works",
+        text: [
+          "The generator places rooms on a grid, using a breadth-first search to find free space for each one, and spawns enemies away from the start. Hits are tested between oriented boxes, spheres and points.",
+          "Our shaders light the rooms with point lights, cube shadow maps and fog close to the floor. The models are glTF files made in Blender.",
+        ],
+      },
+      {
+        title: "Built with",
+        text: [
+          "TypeScript, WebGPU, WGSL shaders, Vite, Blender, Paint.NET. The base of the engine comes from the faculty’s own WebGPU examples.",
+        ],
+      },
     ],
     image: {
       src: "/img/dungeon-crawler.webp",
@@ -162,9 +228,25 @@ export const projects = [
     id: "pentest",
     name: "Penetration test",
     line: "Penetration test and risk assessment of a climbing web app",
-    text: [
-      "A joint report for the program security course: a white-box test of Trainboard, a web app where climbers post boulders and rate each other’s, following PTES and the OWASP Top 10:2025.",
-      "SQL injection and XSS were not possible. The critical finding was CWE-319: logins and session tokens travel over plain HTTP, so the fix is HTTPS for all traffic.",
+    sections: [
+      {
+        title: "What it is",
+        text: [
+          "A joint report for the program security course: a white-box penetration test and risk assessment of Trainboard, a web app on a local network where climbers post boulders and rate each other’s.",
+          "SQL injection and XSS were not possible. The critical finding was CWE-319: logins and session tokens travel over plain HTTP, so we recommended HTTPS for all traffic.",
+        ],
+      },
+      {
+        title: "How we tested",
+        text: [
+          "We followed the seven steps of PTES, from agreeing the scope with the client to the report, and used the OWASP Top 10:2025 to decide what to test. With the source code in hand, we went through the API, the session tokens and the stored passwords.",
+          "To prove the finding we attacked a copy in a Docker container. A short script read the traffic and caught a test user’s password and session token, either of which lets an attacker act as that user.",
+        ],
+      },
+      {
+        title: "Tools used",
+        text: ["Wireshark, Python with Scapy, Docker, Ubuntu 24.04."],
+      },
     ],
     icons: [],
     links: linksFor({ report: reportUrl }),
@@ -184,8 +266,24 @@ export const projects = [
     id: "atlas",
     name: "atlas-views",
     line: "MySQL views in Atlas migrations, without Atlas Pro",
-    text: [
-      "One view per SQL file: a sync command writes them into the migration Atlas has just made, and a check runs them on a throwaway MySQL.",
+    sections: [
+      {
+        title: "What it is",
+        text: [
+          "A command-line tool that keeps MySQL views in Atlas migration files, which Atlas itself only does in its paid version. You keep one view per SQL file, and it writes the changes into your migrations.",
+        ],
+      },
+      {
+        title: "How it works",
+        text: [
+          "The sync command adds new and changed views to the migration Atlas has just made, and re-creates every view that depends on a changed table. The migrations are the only record: replaying them gives the views at any version, so no separate state file can drift.",
+          "The check command applies everything to a throwaway MySQL and queries each view, so a view broken by a renamed column fails before it reaches production. The down command reverts the tables and puts the views back to match.",
+        ],
+      },
+      {
+        title: "Built with",
+        text: ["Python, PyMySQL, the Docker SDK, Atlas, MySQL 8, pytest."],
+      },
     ],
     icons: [L.python, L.mysql],
     links: linksFor({ repo: "https://github.com/grobolsek/atlas-views" }),
