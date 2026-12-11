@@ -1,0 +1,37 @@
+# Self-hosted Umami analytics: visitors, unique visitors, which sections they read and what they click.
+# Add it to the usual files: docker compose -f compose.yaml -f compose.tunnel.yaml -f compose.analytics.yaml up -d --build
+# The dashboard: add a tunnel Public Hostname stats.grobolsek.com -> HTTP umami:3000 (first login admin / umami).
+# The page loads the tracker from its own origin (/stats/ in frontend/nginx.conf), so only the dashboard needs a hostname.
+services:
+  umami:
+    image: ghcr.io/umami-software/umami:latest
+    restart: unless-stopped
+    init: true
+    environment:
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:?set UMAMI_DB_PASSWORD in .env}@umami-db:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET:?set UMAMI_APP_SECRET in .env (openssl rand -hex 32)}
+    depends_on:
+      umami-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:3000/api/heartbeat > /dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  umami-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:?set UMAMI_DB_PASSWORD in .env}
+      TZ: UTC
+    volumes:
+      - ${DATA_DIR:-/portfolio}/umami/db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 10s
+      timeout: 5s
+      retries: 5

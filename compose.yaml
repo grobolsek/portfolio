@@ -1,0 +1,17 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # the Umami website ID (compose.analytics.yaml); empty builds the page without the tracker
+        VITE_UMAMI_ID: ${UMAMI_WEBSITE_ID:-}
+    restart: unless-stopped
+    # this machine only: the tunnel (or Caddy) is what the internet talks to
+    ports:
+      - "127.0.0.1:${PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s

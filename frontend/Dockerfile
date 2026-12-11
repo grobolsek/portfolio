@@ -3,6 +3,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
+# Umami website ID (see compose.analytics.yaml); Vite reads VITE_* from the environment
+ARG VITE_UMAMI_ID=
 RUN npm run build
 
 FROM nginx:alpine

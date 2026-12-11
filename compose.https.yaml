@@ -1,4 +1,4 @@
-# HTTPS in production: docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+# HTTPS in production: docker compose -f compose.yaml -f compose.https.yaml up -d --build
 # Caddy gets Let's Encrypt certificates for DOMAIN (set it in .env) and proxies to the frontend.
 services:
   frontend:
@@ -7,7 +7,9 @@ services:
   caddy:
     image: caddy:2.11-alpine
     restart: unless-stopped
-    depends_on: [frontend]
+    depends_on:
+      frontend:
+        condition: service_healthy
     ports:
       - "80:80"
       - "443:443"
